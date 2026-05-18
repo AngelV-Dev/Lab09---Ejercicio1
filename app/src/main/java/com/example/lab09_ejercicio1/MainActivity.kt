@@ -92,22 +92,43 @@ fun AppNavigation(vm: PokeViewModel = viewModel()) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class) // Solución al error de API Experimental
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaPokedex(vm: PokeViewModel, onPokemonClick: (PokemonDetail) -> Unit) {
+    val gens = listOf(
+        "Kanto" to (0 to 151),
+        "Johto" to (151 to 100),
+        "Hoenn" to (251 to 135),
+        "Sinnoh" to (386 to 107),
+        "Unova" to (493 to 156),
+        "Kalos" to (649 to 72),
+        "Alola" to (721 to 88),
+        "Galar" to (809 to 89)
+    )
+
     Column {
         Box(Modifier.fillMaxWidth().background(Color(0xFFE3350D)).padding(16.dp)) {
             Text("Pokédex Lab", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         }
 
         LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { FilterChip(onClick = { vm.cargarGeneracion(0, 151) }, label = { Text("Kanto (Gen 1)") }, selected = true) }
-            item { FilterChip(onClick = { vm.cargarGeneracion(151, 100) }, label = { Text("Johto (Gen 2)") }, selected = false) }
-            item { FilterChip(onClick = { vm.cargarGeneracion(251, 135) }, label = { Text("Hoenn (Gen 3)") }, selected = false) }
+            items(gens.size) { index ->
+                val (nombre, rango) = gens[index]
+                FilterChip(
+                    // AQUÍ LA SOLUCIÓN: Compara el índice actual con el guardado en el VM
+                    selected = vm.generacionSeleccionada == index,
+                    onClick = { vm.cargarGeneracion(rango.first, rango.second, index) },
+                    label = { Text(nombre) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Color.White,
+                        selectedLabelColor = Color(0xFFE3350D)
+                    )
+                )
+            }
         }
 
         if (vm.cargandoPokemon) {
-            Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator(color = Color(0xFFE3350D)) }
         } else {
             LazyVerticalGrid(columns = GridCells.Fixed(2), contentPadding = PaddingValues(8.dp)) {
                 items(vm.pokemonList.size) { index ->
