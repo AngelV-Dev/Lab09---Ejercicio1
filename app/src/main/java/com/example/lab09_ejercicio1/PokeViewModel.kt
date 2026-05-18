@@ -27,18 +27,24 @@ class PokeViewModel : ViewModel() {
     fun cargarGeneracion(offset: Int, limit: Int) {
         viewModelScope.launch {
             cargandoPokemon = true
-            pokemonList.clear()
             try {
                 val listResponse = RetrofitClient.api.getPokemonList(offset, limit)
+                val nuevosPokemon = mutableListOf<PokemonDetail>() // Lista temporal
+
                 listResponse.results.forEach { resource ->
                     val detail = RetrofitClient.api.getPokemonDetail(resource.name)
-                    pokemonList.add(detail)
+                    nuevosPokemon.add(detail)
                 }
-            } catch (e: Exception) { Log.e("API_ERROR", "Error cargando Pokémon", e) }
-            finally { cargandoPokemon = false }
+
+                pokemonList.clear()
+                pokemonList.addAll(nuevosPokemon) // Actualización atómica
+            } catch (e: Exception) {
+                Log.e("API_ERROR", "Error", e)
+            } finally {
+                cargandoPokemon = false
+            }
         }
     }
-
     private fun cargarItems() {
         viewModelScope.launch {
             cargandoItems = true
